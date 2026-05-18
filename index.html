@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>WL Sistemas - Dominó Arena PRO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;position:fixed;top:0;left:0;background:#0f172a}
+body{font-family:'Segoe UI',system-ui,sans-serif;display:flex;justify-content:center;align-items:center;color:#fff}
+
+#setup{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:radial-gradient(circle,#1e293b,#020617);z-index:999}
+.setup-card{width:360px;background:linear-gradient(145deg,#1e293b,#111827);border-radius:24px;padding:28px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.wl-logo{display:flex;align-items:center;justify-content:center;gap:10px}
+.wl-icon{width:48px;height:48px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#0f172a;font-weight:900}
+.wl-text{color:#f59e0b;font-size:18px;font-weight:700}.wl-sub{font-size:11px;color:#94a3b8;display:block}
+.setup-card h1{text-align:center;font-size:26px;background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.setup-card label{font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}
+select{padding:12px;border-radius:12px;font-size:14px;background:#0f172a;color:#e2e8f0;border:2px solid #334155;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.btn-primary{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;padding:14px;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;border:none;transition:.2s}
+.btn-primary:active{transform:scale(0.97)}
+
+#game{width:100vw;height:100vh;height:100dvh;display:none;grid-template-columns:55px 1fr 55px;grid-template-rows:65px 1fr 105px;gap:4px;padding:4px}
+
+#lateral-esq,#lateral-dir{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;background:linear-gradient(145deg,#1e293b,#111827);border-radius:12px;padding:8px 2px;overflow-y:auto;scrollbar-width:none}
+#lateral-esq::-webkit-scrollbar,#lateral-dir::-webkit-scrollbar{display:none}
+#lateral-esq{grid-column:1;grid-row:2}#lateral-dir{grid-column:3;grid-row:2}
+.cpu-lateral-label{font-size:8px;color:#64748b;text-align:center;writing-mode:vertical-rl;letter-spacing:1px;margin-bottom:6px}
+.cpu-lateral-piece{width:30px;height:48px;min-height:30px;background:linear-gradient(135deg,#6366f1,#4f46e5);border-radius:5px;border:1px solid #4338ca;margin:1px 0;flex-shrink:0}
+
+#top-area{grid-column:1/4;grid-row:1;display:flex;align-items:center;gap:8px;padding:0 8px;background:linear-gradient(145deg,#1e293b,#111827);border-radius:14px}
+#cpu1-hand{display:flex;gap:4px;overflow-x:auto;flex:1;justify-content:center;align-items:center;scrollbar-width:none}
+#cpu1-hand::-webkit-scrollbar{display:none}
+.cpu-piece{width:28px;height:48px;min-width:28px;background:linear-gradient(135deg,#3b82f6,#2563eb);border-radius:6px;border:2px solid #1d4ed8}
+
+/* MESA - COM ZOOM AUTOMÁTICO */
+#mesa-container{grid-column:2;grid-row:2;position:relative;overflow:hidden;background:linear-gradient(180deg,#0f4722,#0a3318);border-radius:16px;display:flex;align-items:center;justify-content:center}
+.mesa-bg-logo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);opacity:0.04;pointer-events:none;z-index:0;text-align:center}
+.mesa-bg-logo-icon{font-size:70px;color:#f59e0b;font-weight:900}
+.mesa-bg-logo-text{font-size:16px;color:#f59e0b;font-weight:700;letter-spacing:3px}
+#mesa-wrapper{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%;overflow:hidden}
+#linha-mesa{display:flex;align-items:center;gap:2px;height:70px;transform-origin:center center;transition:transform 0.3s ease}
+
+/* Peças na mesa */
+.peca-mesa{display:flex;border-radius:7px;border:2px solid #bbb;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,0.3);background:linear-gradient(135deg,#fefefe,#e8e8e8);flex-shrink:0}
+.peca-mesa.horizontal{flex-direction:row;width:66px;height:36px}
+.peca-mesa.vertical{flex-direction:column;width:36px;height:66px}
+.peca-mesa .half{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+.peca-mesa .divider{background:#999}
+.peca-mesa.horizontal .divider{width:2px;margin:6px 0}
+.peca-mesa.vertical .divider{height:2px;margin:0 6px}
+.peca-mesa .dot{width:4px;height:4px;background:#1a1a1a;border-radius:50%;position:absolute}
+
+/* Destaque nas pontas jogáveis */
+.peca-mesa.ponta-jogavel{border-color:#f59e0b;box-shadow:0 0 12px rgba(245,158,11,0.5)}
+
+#player-area{grid-column:2;grid-row:3;display:flex;align-items:center;gap:6px;padding:6px 8px;background:linear-gradient(145deg,#1e3a5f,#0f2744);border-radius:14px}
+#player-label{color:#60a5fa;font-size:11px;font-weight:600;writing-mode:vertical-rl;letter-spacing:1px}
+#player-hand{display:flex;gap:5px;overflow-x:auto;flex:1;justify-content:center;align-items:center;scrollbar-width:none}
+#player-hand::-webkit-scrollbar{display:none}
+.player-piece{width:34px;height:64px;min-width:34px;background:linear-gradient(135deg,#fefefe,#e8e8e8);border-radius:7px;border:2px solid #d4d4d4;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,0.2);cursor:pointer;transition:.2s}
+.player-piece.playable{animation:pulse 2s infinite;border-color:#f59e0b}
+.player-piece.playable:active{transform:translateY(-6px) scale(1.05)}
+@keyframes pulse{0%,100%{box-shadow:0 3px 8px rgba(245,158,11,0.3)}50%{box-shadow:0 8px 20px rgba(245,158,11,0.5)}}
+.player-piece .half{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+.player-piece .divider{height:2px;background:#ccc;margin:0 6px}
+.player-piece .dot{width:4px;height:4px;background:#1a1a1a;border-radius:50%;position:absolute}
+
+.hud{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.hud-box{background:rgba(15,23,42,0.9);padding:5px 10px;border-radius:8px;font-size:10px;font-weight:600;border:1px solid rgba(255,255,255,0.1);white-space:nowrap}
+#placar{background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3)}
+.btn-hud{padding:7px 12px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:none;transition:.2s;white-space:nowrap}
+.btn-pass{background:#475569;color:#e2e8f0}.btn-pass:active{background:#334155}
+.btn-new{background:#dc2626;color:#fff}.btn-new:active{background:#b91c1c}
+
+#modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;justify-content:center;align-items:center;z-index:999;backdrop-filter:blur(5px)}
+.modal-card{background:linear-gradient(145deg,#1e293b,#0f172a);padding:24px 20px;border-radius:20px;width:90%;max-width:300px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+.modal-card .emoji{font-size:40px;margin-bottom:8px}
+.modal-card h2{font-size:20px;margin-bottom:6px}
+.modal-card p{color:#94a3b8;font-size:12px;margin:6px 0}
+.modal-card button{width:100%;margin-top:10px}
+
+@media(min-width:768px){
+#game{max-width:1000px;max-height:600px;margin:auto}
+.peca-mesa.horizontal{width:74px;height:40px}.peca-mesa.vertical{width:40px;height:74px}
+.player-piece{width:38px;height:70px;min-width:38px}
+}
+</style>
+</head>
+<body>
+
+<div id="setup">
+<div class="setup-card">
+<div class="wl-logo"><div class="wl-icon">WL</div><div><span class="wl-text">WL Sistemas</span><span class="wl-sub">Tecnologia & Jogos</span></div></div>
+<h1>🎲 Dominó Arena</h1>
+<label>👥 Jogadores</label>
+<select id="sel-jogadores"><option value="2">2 Jogadores</option><option value="3">3 Jogadores</option><option value="4">4 Jogadores</option></select>
+<label>🏆 Partidas</label>
+<select id="sel-serie"><option value="1">Partida Única</option><option value="3">Melhor de 3</option><option value="5">Melhor de 5</option></select>
+<button class="btn-primary" onclick="iniciarJogo()">▶ Iniciar Jogo</button>
+</div>
+</div>
+
+<div id="game">
+<div id="top-area">
+<div class="hud"><div class="hud-box" id="placar">🏆 0-0</div><div class="hud-box" id="status">Sua vez</div></div>
+<div id="cpu1-hand"></div>
+<div style="display:flex;gap:4px;flex-shrink:0"><button class="btn-hud btn-pass" onclick="passarVez()">⏭</button><button class="btn-hud btn-new" onclick="novaSerie()">🔄</button></div>
+</div>
+<div id="lateral-esq"><div class="cpu-lateral-label">CPU 2</div></div>
+<div id="mesa-container">
+<div class="mesa-bg-logo"><div class="mesa-bg-logo-icon">WL</div><div class="mesa-bg-logo-text">WL SISTEMAS</div></div>
+<div id="mesa-wrapper"><div id="linha-mesa"></div></div>
+</div>
+<div id="lateral-dir"><div class="cpu-lateral-label">CPU 3</div></div>
+<div id="player-area"><div id="player-label">VOCÊ</div><div id="player-hand"></div></div>
+</div>
+
+<div id="modal">
+<div class="modal-card">
+<div style="width:36px;height:36px;background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:#0f172a;font-weight:900;margin-bottom:8px">WL</div>
+<div class="emoji" id="modal-emoji">🎉</div>
+<h2 id="modal-texto"></h2>
+<p id="modal-pontos"></p>
+<button class="btn-primary" id="modal-btn" onclick="continuar()">▶ Próxima Rodada</button>
+</div>
+</div>
+
+<script>
+const linhaMesa=document.getElementById('linha-mesa');
+const mesaWrapper=document.getElementById('mesa-wrapper');
+const playerHand=document.getElementById('player-hand');
+const cpu1Hand=document.getElementById('cpu1-hand');
+const lateralEsq=document.getElementById('lateral-esq');
+const lateralDir=document.getElementById('lateral-dir');
+const statusEl=document.getElementById('status');
+const placarEl=document.getElementById('placar');
+const modal=document.getElementById('modal');
+
+let jogadores=[],mesaPecas=[],turno=0,totalJog=2,ultVencedor=0;
+let placar=[0,0,0,0],serieMeta=1,jogoAtivo=false,primeiraRodada=true,timerCPU=null;
+const MAPEAMENTO=[0,2,1,3],NOMES_POS=['Você','CPU 2','CPU 1','CPU 3'];
+
+function som(t){
+try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);if(t==='j'){o.frequency.value=600;g.gain.value=0.06;o.start();o.stop(c.currentTime+0.08)}else if(t==='v'){o.frequency.value=523;g.gain.value=0.1;o.start();o.frequency.setValueAtTime(659,c.currentTime+0.1);o.frequency.setValueAtTime(784,c.currentTime+0.2);o.stop(c.currentTime+0.4)}else if(t==='i'){o.frequency.value=200;g.gain.value=0.04;o.start();o.stop(c.currentTime+0.12)}}catch(e){}
+}
+
+function gerarPecas(){let p=[];for(let i=0;i<=6;i++)for(let j=i;j<=6;j++)p.push([i,j]);return embaralhar(p)}
+function embaralhar(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function dono12(){for(let i=0;i<jogadores.length;i++)if(jogadores[i].mao.some(p=>p[0]===6&&p[1]===6))return i;return -1}
+function limparTimer(){if(timerCPU){clearTimeout(timerCPU);timerCPU=null}}
+
+function iniciarJogo(){
+totalJog=parseInt(document.getElementById('sel-jogadores').value);
+serieMeta=parseInt(document.getElementById('sel-serie').value);
+placar=[0,0,0,0];ultVencedor=0;primeiraRodada=true;
+document.getElementById('setup').style.display='none';
+document.getElementById('game').style.display='grid';
+try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
+jogoAtivo=true;iniciarRodada()
+}
+
+function iniciarRodada(){
+limparTimer();let pecas=gerarPecas();jogadores=[];
+for(let i=0;i<totalJog;i++){let nome=NOMES_POS[MAPEAMENTO[i]];if(i===0)nome='Você';jogadores.push({nome:nome,mao:pecas.splice(0,7),humano:i===0,posicao:MAPEAMENTO[i]})}
+mesaPecas=[];
+if(primeiraRodada){let d=dono12();turno=d>=0?d:0;primeiraRodada=false}else turno=ultVencedor;
+renderizar();if(turno!==0&&jogoAtivo){timerCPU=setTimeout(()=>cpuJoga(),800)}
+}
+
+function renderizar(){
+renderMesa();renderJogador();renderCPU1();renderLaterais();
+statusEl.innerHTML=turno===0?'✨ Sua vez':`🤔 ${jogadores[turno].nome}`;
+let cs=placar.slice(1,totalJog).reduce((a,b)=>a+b,0);placarEl.innerHTML=`🏆 ${placar[0]}-${cs}`;
+verificarSerie()
+}
+
+function verificarSerie(){
+if(placar[0]>=Math.ceil(serieMeta/2)){modalFim('Você venceu a série! 🏆','🏆');jogoAtivo=false;limparTimer()}
+else for(let i=1;i<totalJog;i++)if(placar[i]>=Math.ceil(serieMeta/2)){modalFim(`${jogadores[i].nome} venceu a série! 😢`,'😢');jogoAtivo=false;limparTimer()}
+}
+
+// RENDER MESA COM ZOOM AUTOMÁTICO
+function renderMesa(){
+linhaMesa.innerHTML='';
+
+// Pega os valores das pontas para destacar
+let pontaEsq=mesaPecas.length>0?mesaPecas[0][0]:-1;
+let pontaDir=mesaPecas.length>0?mesaPecas[mesaPecas.length-1][1]:-1;
+
+mesaPecas.forEach((p,i)=>{
+let el=document.createElement('div');
+let ehDupla=(p[0]===p[1]);
+el.className='peca-mesa '+(ehDupla?'vertical':'horizontal');
+
+// Destaca as pontas onde pode jogar
+if(i===0||i===mesaPecas.length-1){
+el.classList.add('ponta-jogavel');
+}
+
+el.innerHTML=gerarHTMLPeca(p[0],p[1],ehDupla);
+linhaMesa.appendChild(el)
+});
+
+// Ajusta zoom para caber tudo na mesa
+setTimeout(ajustarZoom,50)
+}
+
+function ajustarZoom(){
+let containerW=mesaWrapper.clientWidth-20;
+let containerH=mesaWrapper.clientHeight-20;
+let linhaW=linhaMesa.scrollWidth;
+let linhaH=linhaMesa.offsetHeight||70;
+
+if(linhaW===0)return;
+
+// Calcula escala para caber na largura e altura
+let escalaW=containerW/linhaW;
+let escalaH=containerH/linhaH;
+let escala=Math.min(escalaW,escalaH,1.5); // Máximo 1.5x
+
+linhaMesa.style.transform=`scale(${escala})`;
+}
+
+function gerarHTMLPeca(a,b,ehDupla){
+return '<div class="half">'+pontosHTML(a)+'</div><div class="divider"></div><div class="half">'+pontosHTML(b)+'</div>'
+}
+
+function pontosHTML(n){
+if(n===0)return '';
+let pos={1:[[50,50]],2:[[25,25],[75,75]],3:[[25,25],[50,50],[75,75]],4:[[25,25],[75,25],[25,75],[75,75]],5:[[25,25],[75,25],[50,50],[25,75],[75,75]],6:[[25,20],[75,20],[25,50],[75,50],[25,80],[75,80]]};
+return pos[n].map(p=>`<div class="dot" style="left:calc(${p[0]}% - 2px);top:calc(${p[1]}% - 2px)"></div>`).join('')
+}
+
+function renderJogador(){
+playerHand.innerHTML='';
+jogadores[0].mao.forEach((p,i)=>{
+let el=document.createElement('div');el.className='player-piece';
+el.innerHTML='<div class="half">'+pontosHTML(p[0])+'</div><div class="divider"></div><div class="half">'+pontosHTML(p[1])+'</div>';
+if(turno===0&&jogoAtivo){el.classList.add('playable');el.onclick=()=>jogar(i)}
+playerHand.appendChild(el)
+})
+}
+
+function renderCPU1(){
+cpu1Hand.innerHTML='';
+let idx=jogadores.findIndex(j=>j.posicao===2&&!j.humano);
+if(idx>=0)jogadores[idx].mao.forEach(()=>{let d=document.createElement('div');d.className='cpu-piece';cpu1Hand.appendChild(d)})
+}
+
+function renderLaterais(){
+let i2=jogadores.findIndex(j=>j.posicao===1&&!j.humano);
+let i3=jogadores.findIndex(j=>j.posicao===3&&!j.humano);
+let hE='<div class="cpu-lateral-label">CPU 2</div>';
+if(i2>=0){jogadores[i2].mao.forEach(()=>{hE+='<div class="cpu-lateral-piece"></div>'});hE+=`<div style="font-size:7px;color:#64748b;margin-top:4px">${jogadores[i2].mao.length}</div>`}
+lateralEsq.innerHTML=hE;lateralEsq.style.display=totalJog>=3?'flex':'none';
+let hD='<div class="cpu-lateral-label">CPU 3</div>';
+if(i3>=0){jogadores[i3].mao.forEach(()=>{hD+='<div class="cpu-lateral-piece"></div>'});hD+=`<div style="font-size:7px;color:#64748b;margin-top:4px">${jogadores[i3].mao.length}</div>`}
+lateralDir.innerHTML=hD;lateralDir.style.display=totalJog>=4?'flex':'none'
+}
+
+function podeJogar(p){
+if(mesaPecas.length===0)return true;
+let l=mesaPecas[0][0],r=mesaPecas[mesaPecas.length-1][1];
+return p[0]===l||p[1]===l||p[0]===r||p[1]===r
+}
+
+function encaixar(p){
+if(mesaPecas.length===0){mesaPecas.push([p[0],p[1]]);return}
+let l=mesaPecas[0][0],r=mesaPecas[mesaPecas.length-1][1];
+if(p[1]===l)mesaPecas.unshift([p[0],p[1]]);
+else if(p[0]===l)mesaPecas.unshift([p[1],p[0]]);
+else if(p[0]===r)mesaPecas.push([p[0],p[1]]);
+else if(p[1]===r)mesaPecas.push([p[1],p[0]])
+}
+
+function avancarTurno(){turno=(turno+1)%totalJog}
+
+function jogar(i){
+if(turno!==0||!jogoAtivo)return;
+let p=jogadores[0].mao[i];
+if(!podeJogar(p)){som('i');statusEl.innerHTML='⚠️ Inválida!';statusEl.style.color='#f87171';setTimeout(()=>{statusEl.innerHTML='✨ Sua vez';statusEl.style.color=''},1000);return}
+encaixar(p);jogadores[0].mao.splice(i,1);som('j');
+if(verFim())return;
+avancarTurno();renderizar();
+if(turno!==0){limparTimer();timerCPU=setTimeout(()=>cpuJoga(),600)}
+}
+
+function cpuJoga(){
+if(!jogoAtivo||turno===0){limparTimer();return}
+let cpu=jogadores[turno];if(!cpu||cpu.humano){avancarTurno();renderizar();if(turno!==0){limparTimer();timerCPU=setTimeout(()=>cpuJoga(),400)}return}
+let m=null,ix=-1;
+for(let i=0;i<cpu.mao.length;i++){if(podeJogar(cpu.mao[i])&&(!m||(cpu.mao[i][0]+cpu.mao[i][1])>(m[0]+m[1]))){m=cpu.mao[i];ix=i}}
+if(m){encaixar(m);cpu.mao.splice(ix,1);som('j')}
+if(verFim()){limparTimer();return}
+avancarTurno();renderizar();
+if(turno!==0){limparTimer();timerCPU=setTimeout(()=>cpuJoga(),500)}
+}
+
+function passarVez(){
+if(turno!==0||!jogoAtivo)return;
+if(jogadores[0].mao.some(p=>podeJogar(p))){som('i');statusEl.innerHTML='⚠️ Tem peças!';statusEl.style.color='#fbbf24';setTimeout(()=>{statusEl.innerHTML='✨ Sua vez';statusEl.style.color=''},1200);return}
+avancarTurno();renderizar();if(turno!==0){limparTimer();timerCPU=setTimeout(()=>cpuJoga(),600)}
+}
+
+function verFim(){
+for(let i=0;i<jogadores.length;i++){if(jogadores[i].mao.length===0){ultVencedor=i;placar[i]++;som('v');limparTimer();modalRes(`${jogadores[i].nome} bateu! 🎉`,'🎉');return true}}
+if(jogoFechado()){fechado();return true}return false
+}
+function jogoFechado(){return jogadores.every(j=>!j.mao.some(p=>podeJogar(p)))}
+function sp(m){return m.reduce((t,p)=>t+p[0]+p[1],0)}
+function fechado(){let me=Infinity,v=0;jogadores.forEach((j,i)=>{let p=sp(j.mao);if(p<me){me=p;v=i}});ultVencedor=v;placar[v]++;som('v');limparTimer();modalRes(`Jogo fechado! ${jogadores[v].nome} (${me} pts)`,'🔒')}
+
+function modalRes(t,e){modal.style.display='flex';document.getElementById('modal-texto').innerHTML=t;document.getElementById('modal-emoji').innerHTML=e;document.getElementById('modal-pontos').innerHTML=`Placar: Você ${placar[0]} x ${placar.slice(1,totalJog).reduce((a,b)=>a+b,0)} CPUs`;document.getElementById('modal-btn').textContent='▶ Próxima Rodada';document.getElementById('modal-btn').onclick=continuar}
+function modalFim(t,e){modal.style.display='flex';document.getElementById('modal-texto').innerHTML=t;document.getElementById('modal-emoji').innerHTML=e;document.getElementById('modal-pontos').innerHTML=`Placar final: Você ${placar[0]} x ${placar.slice(1,totalJog).reduce((a,b)=>a+b,0)} CPUs`;document.getElementById('modal-btn').textContent='🔄 Nova Série';document.getElementById('modal-btn').onclick=reiniciarTudo}
+function continuar(){modal.style.display='none';if(!jogoAtivo){reiniciarTudo();return}iniciarRodada()}
+function reiniciarTudo(){limparTimer();modal.style.display='none';document.getElementById('game').style.display='none';document.getElementById('setup').style.display='flex';jogoAtivo=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function novaSerie(){if(confirm('Reiniciar série?')){limparTimer();placar=[0,0,0,0];ultVencedor=0;primeiraRodada=true;jogoAtivo=true;iniciarRodada()}}
+</script>
+</body>
+</html>
